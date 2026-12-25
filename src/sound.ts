@@ -26,10 +26,6 @@ function createSpatialAudio(audio: HTMLAudioElement) {
     .connect(gainNode)
     .connect(headroom)
   headroom.connect(context.destination)
-  // a phone call stops the context, but the song still counts as playing
-  context.onstatechange = () => {
-    if (context.state !== 'running') audio.pause()
-  }
 
   const glide = (param: AudioParam, value: number) => param.setTargetAtTime(value, context.currentTime, 0.035)
   return {
@@ -47,6 +43,7 @@ export function createSound(root: HTMLElement) {
   const audio = Object.assign(new Audio(), { loop: true })
   let spatialAudio: ReturnType<typeof createSpatialAudio> | undefined
   let songDownload: Promise<void> | undefined
+  let interrupted = false
 
   function load() {
     // safari only streams from servers that support range requests, so this downloads the whole song
@@ -69,10 +66,26 @@ export function createSound(root: HTMLElement) {
   async function unlock() {
     if (!('AudioContext' in window)) return
     spatialAudio ??= createSpatialAudio(audio)
-    await spatialAudio.context.resume()
+    const { context } = spatialAudio
+    // a phone call stops the context, but the song still counts as playing
+    context.onstatechange = () => (context.state === 'running' ? resume() : interrupt())
+    await context.resume()
   }
 
+  function interrupt() {
+    interrupted ||= !audio.paused
+    audio.pause()
+  }
+
+  function resume() {
+    if (interrupted && !document.hidden) start()
+  }
+  addEventListener('pagehide', interrupt)
+  addEventListener('pageshow', resume)
+  document.addEventListener('visibilitychange', resume)
+
   function start() {
+    interrupted = false
     // phones only allow sound if both of these are called during the tap itself
     unlock().catch(() => {})
     audio.play().catch(() => {})
