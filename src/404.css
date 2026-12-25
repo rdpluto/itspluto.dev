@@ -1,0 +1,39 @@
+@import "./style.css";
+
+body {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.6rem;
+  min-height: 100dvh;
+  padding: 1rem 1rem 12dvh;
+  overflow: auto;
+}
+h1 {
+  font-size: min(6vw + 8vmin, 20dvh);
+  letter-spacing: -0.055em;
+  text-align: center;
+}
+i {
+  width: 200px;
+  height: 160px;
+  margin-bottom: -1rem;
+  image-rendering: pixelated;
+  background: url(./assets/ufo.png) 0 0 / 3200px 100%;
+  animation: fly 1.6s steps(16) infinite;
+}
+@keyframes fly {
+  to {
+    background-position-x: -3200px;
+  }
+}
+@media (max-height: 30rem) {
+  i {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  i {
+    animation: none;
+  }
+}

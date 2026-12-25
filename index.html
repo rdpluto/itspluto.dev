@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+  <title>itspluto.dev</title>
+  <meta name="description" content="developer, mostly.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://itspluto.dev/">
+  <!-- browsers use the first colour, discord cards the last -->
+  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#6500fa">
+  <meta property="og:site_name" content="itspluto.dev">
+  <meta property="og:title" content="pluto">
+  <meta property="og:description" content="developer, mostly.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://itspluto.dev/">
+  <meta property="og:image" content="https://itspluto.dev/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="pluto statue and planet">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="have you ever been to pluto?">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "itspluto.dev",
+      "alternateName": ["pluto", "itspluto"],
+      "url": "https://itspluto.dev/",
+      "author": {
+        "@type": "Person",
+        "name": "pluto",
+        "alternateName": "rdpluto",
+        "url": "https://itspluto.dev/",
+        "sameAs": "https://github.com/rdpluto"
+      }
+    }
+  </script>
+  <link rel="icon" type="image/png" href="./src/assets/icon.png">
+  <link rel="apple-touch-icon" href="./src/assets/touch-icon.png">
+  <link rel="stylesheet" href="./src/style.css">
+  <link rel="preload" as="image" href="./src/assets/planet.webp" crossorigin>
+  <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+  <main data-gate>
+    <button id="enter" type="button" disabled>[ loading ]</button>
+    <canvas aria-hidden="true"></canvas>
+    <h1>pluto</h1>
+    <nav aria-label="Projects">
+      <a class="ptwo" href="https://ptwolabs.com" aria-label="ptwo labs"><b>ptwo</b>labs</a>
+      <a href="https://github.com/rdpluto" rel="me">github</a>
+      <a class="ptwo" href="https://ptwo.studio" aria-label="ptwo studio"><b>ptwo</b>studio</a>
+    </nav>
+    <button id="down" type="button" data-go="1" aria-label="Next page"></button>
+    <section id="next" class="planet-edge" aria-label="Next page" data-nosnippet inert>
+      <h2><span class="chrome-text">nothing</span> <span class="chrome-text">yet...</span></h2>
+      <button class="pill" type="button" data-go="0">Back to pluto</button>
+    </section>
+    <div id="player" role="group" aria-label="Music" data-state="paused">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23.2"/><circle cx="24" cy="24" r="23.2" pathLength="1"/></svg>
+      <button type="button" aria-label="Play music">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 7.4v9.2l7.4-4.6z"/><path d="M9.4 7.6v8.8M14.6 7.6v8.8"/></svg>
+      </button>
+      <input type="range" aria-label="Place in the song" min="0" step="5" value="0">
+      <i></i>
+    </div>
+  </main>
+</body>
+</html>
