@@ -9,6 +9,7 @@ import {
   Matrix3,
   Matrix4,
   Mesh,
+  PlaneGeometry,
   Quaternion,
   RepeatWrapping,
   ShaderMaterial,
@@ -39,14 +40,6 @@ const PULSE_RING_STOPS: readonly ColorStop[] = [
   [1, '#3a22ff00'],
 ]
 
-const HALO_STOPS: readonly ColorStop[] = [
-  [0, '#6f86ffc0'],
-  [0.1, '#4f4dffa0'],
-  [0.3, '#4a1fe04a'],
-  [0.62, '#3a0fb014'],
-  [1, '#3a0fb000'],
-]
-
 const PLANET_VERTEX_SHADER = `
 varying vec3 vNormal, vView;
 varying vec2 vUv;
@@ -66,6 +59,34 @@ void main() {
   gl_FragColor = vec4(vec3(.34, .5, 1.) * rim * .75 * planetBrightness, 1.);
 }`
 
+const HALO_VERTEX_SHADER = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 viewPos = modelViewMatrix * vec4(0., 0., 0., 1.);
+  viewPos.xy += position.xy * length(modelMatrix[0].xyz);
+  gl_Position = projectionMatrix * viewPos;
+}`
+
+// a painted gradient breaks into coloured rings in safari, which does not dither
+const HALO_FRAGMENT_SHADER = `
+#include <common>
+#include <dithering_pars_fragment>
+uniform float haloOpacity;
+varying vec2 vUv;
+void main() {
+  const float PLANET_EDGE = 2. / ${HALO_SCALE.toFixed(1)};
+  float reach = (length(vUv - .5) * 2. - PLANET_EDGE) / (1. - PLANET_EDGE);
+  vec4 glow = mix(vec4(.435, .525, 1., .753), vec4(.31, .302, 1., .627), clamp(reach / .1, 0., 1.));
+  glow = mix(glow, vec4(.29, .122, .878, .29), clamp((reach - .1) / .2, 0., 1.));
+  glow = mix(glow, vec4(.227, .059, .69, .078), clamp((reach - .3) / .32, 0., 1.));
+  glow.a *= clamp((1. - reach) / .38, 0., 1.);
+  gl_FragColor = vec4(glow.rgb, 1.);
+  #include <colorspace_fragment>
+  gl_FragColor.rgb *= min(1., glow.a * haloOpacity);
+  #include <dithering_fragment>
+}`
+
 export function createPlanet(radius: number) {
   const uniforms = {
     planetMap: { value: new Texture() },
@@ -73,6 +94,7 @@ export function createPlanet(radius: number) {
     worldToPlanet: { value: new Matrix3() },
     planetRadius: { value: radius },
     planetBrightness: { value: 1 },
+    haloOpacity: { value: 1 },
     reflectionGain: { value: 5.5 },
     closeUpMap: { value: new Texture() },
     closeUpOpacity: { value: 0 },
@@ -119,12 +141,16 @@ export function createPlanet(radius: number) {
     }),
   )
 
-  const halo = new Sprite(
-    new SpriteMaterial({
-      map: new CanvasTexture(paintRadialGradient(256, 256 / HALO_SCALE, HALO_STOPS)),
-      blending: AdditiveBlending,
+  const halo = new Mesh(
+    new PlaneGeometry(),
+    new ShaderMaterial({
+      uniforms,
+      transparent: true,
       depthWrite: false,
-      toneMapped: false,
+      dithering: true,
+      blending: AdditiveBlending,
+      vertexShader: HALO_VERTEX_SHADER,
+      fragmentShader: HALO_FRAGMENT_SHADER,
     }),
   )
   halo.scale.setScalar(radius * HALO_SCALE)
@@ -207,7 +233,7 @@ export function createPlanet(radius: number) {
       uniforms.worldToPlanet.value.setFromMatrix4(rotationMatrix.extractRotation(globe.matrixWorld).transpose())
       uniforms.planetBrightness.value = power
       uniforms.planetRadius.value = radius * body.getWorldScale(worldScale).x
-      halo.material.opacity = 0.62 * power * haloFade * swellScale ** -0.4
+      uniforms.haloOpacity.value = 0.62 * power * haloFade * swellScale ** -0.4
     },
   }
 }

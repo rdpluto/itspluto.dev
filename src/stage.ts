@@ -48,7 +48,7 @@ export function createStage(
   const wordmark = new Group()
   const steel = createChrome({ metalness: 0.918, roughness: 0.239 }, planetUniforms, true)
   const chrome = createChrome({ metalness: 1, roughness: 0.07, color: 0xf6f3ff, transparent: true }, planetUniforms)
-  const view = { height: 0.24, centre: 0.12, tilt: 0, pan: 0 }
+  const view = { height: 0.24, centre: 0.12, tilt: 0, pan: 0, pace: 1 }
   const pointer = { x: 0, y: 0 }
   let renderer: WebGLRenderer | undefined
   let ready = false
@@ -93,6 +93,7 @@ export function createStage(
     view.centre = lerp(0.106, 0.122, landscapeBlend)
     ringMount.rotation.z = lerp(0.35, 0.2, landscapeBlend)
     ringMount.scale.setScalar(lerp(0.7, 1, landscapeBlend))
+    view.pace = lerp(1.4, 1, landscapeBlend)
     ringMount.position.y = lerp(0.125, 0.155, landscapeBlend)
     const unitsPerPixel = (view.height * (1 - WORDMARK_DEPTH / cameraDistance())) / h
     const wordmarkBottom = nav.offsetTop - 6

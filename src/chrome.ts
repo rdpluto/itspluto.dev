@@ -74,7 +74,7 @@ export function createChrome(
   planetUniforms: Record<string, IUniform>,
   fadeBase = false,
 ) {
-  const material = new MeshStandardMaterial(params)
+  const material = new MeshStandardMaterial({ ...params, dithering: true })
   if (fadeBase) material.defines!.FADE_BASE = ''
   const horizonBrightness = { value: 0 }
 

@@ -67,7 +67,7 @@ requestAnimationFrame(function frame(now) {
   if (reducedMotion.matches && !diveChanged && !spinning && !fading && !planet.pulsing && ++idleFrames % 15) return
 
   if (fading) fadeGlow(targetGlow, dt)
-  const sceneTime = dt * (1 - smoothstep(progress, 0, 0.12))
+  const sceneTime = dt * view.pace * (1 - smoothstep(progress, 0, 0.12))
   const offCentre = 1 - smoothstep(progress, 0, 0.34)
   stage.animate(sceneTime)
   if (spinning) advanceOrbit(sceneTime, progress)
